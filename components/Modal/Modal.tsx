@@ -1,0 +1,46 @@
+import { useEffect, type MouseEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import css from './Modal.module.css';
+
+interface ModalProps {
+  children: ReactNode;
+  onClose: () => void;
+}
+
+export default function Modal({ children, onClose }: ModalProps) {
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose();
+    }
+    const background = document.querySelectorAll<HTMLElement>(
+      'body > header, body > main, body > footer',
+    );
+    background.forEach((element) => {
+      element.inert = true;
+    });
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      background.forEach((element) => {
+        element.inert = false;
+      });
+      document.body.style.overflow = overflow;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [onClose]);
+  function handleClick(event: MouseEvent<HTMLDivElement>) {
+    if (event.target === event.currentTarget) onClose();
+  }
+  return createPortal(
+    <div
+      className={css.backdrop}
+      role="dialog"
+      aria-modal="true"
+      onClick={handleClick}
+    >
+      <div className={css.modal}>{children}</div>
+    </div>,
+    document.body,
+  );
+}
