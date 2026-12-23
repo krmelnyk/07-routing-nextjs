@@ -1,8 +1,8 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
-import { fetchNoteById } from '@/lib/api/notes';
-import detailsCss from './[id]/NoteDetails.module.css';
+import { fetchNoteById } from '@/lib/api';
+import detailsCss from './NoteDetails.module.css';
 export default function NoteDetailsClient({
   css = detailsCss,
 }: {
